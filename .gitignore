@@ -1,0 +1,38 @@
+# Environments
+.env
+backend/.env
+frontend/.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Uploads and generated reports (keep folder placeholders if needed)
+backend/uploads/images/*
+backend/uploads/documents/*
+backend/uploads/avatars/*
+backend/generated_reports/image_analysis/*
+backend/generated_reports/document_analysis/*
+backend/generated_reports/image_investigation/*
+!backend/uploads/**/.gitkeep
+!backend/generated_reports/**/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
