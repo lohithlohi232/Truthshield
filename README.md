@@ -1,172 +1,325 @@
-# TruthShield AI – An AI-Based Digital Forensics Screening System
+# TruthShield AI
 
-TruthShield AI is a full-stack local web application for preliminary AI-assisted digital forensics screening. Authenticated users can upload images and documents, extract programmatic metadata, run preliminary screening or scene-level investigation with the Google Gemini API, and generate downloadable ReportLab PDF reports stored alongside MongoDB records.
+### AI-Powered Digital Forensics Screening System
 
-> **Disclaimer:** TruthShield AI provides preliminary AI-assisted screening observations and programmatic metadata extraction to support human review. Screening outputs and investigative leads are **not** definitive forensic proof or legal authenticity verdicts.
+**Analyze. Investigate. Verify.**
 
----
-
-## Key Modules
-
-1. **Dashboard** – Live per-user analytics from MongoDB, Recharts module overview bar chart, quick-access launch cards, and real-time Backend/MongoDB/Gemini connection status.
-2. **Image Analysis** – Upload JPG/JPEG/PNG/WEBP (max 10 MB), extract EXIF/GPS/software metadata with Pillow, perform Gemini visual screening, and generate a dedicated Image Analysis PDF report.
-3. **Document Analysis** – Upload PDF/DOC/DOCX (max 10 MB), extract document properties and content (PyMuPDF, `python-docx`, `olefile` + optional LibreOffice headless conversion for legacy `.doc`), preview in-app, screen with Gemini, and generate a Document Analysis PDF report.
-4. **Image Investigation** – Separate scene-examination workflow generating structured visible observations, object/evidence breakdowns, non-identifying visible person descriptions, cautious investigation leads, and an Investigation PDF report.
-5. **Reports** – Central searchable, filterable repository for all generated PDFs with inline preview and authenticated PDF download.
-6. **Settings** – Real-time connection diagnostics (Backend, API, MongoDB, Gemini) and encrypted user-level custom/backup Gemini API key configuration with automatic fallback.
-7. **Profile** – Manage full name, email, profile picture, and bcrypt-hashed password.
+TruthShield AI is an AI-assisted digital forensics platform designed to perform preliminary screening of digital images and documents using artificial intelligence, metadata extraction, document inspection, and file integrity verification.
 
 ---
 
-## 1. Required Software (Windows 11)
+## Overview
 
-Install the following on Windows 11 before running the application:
+Digital content can be manipulated, modified, or artificially generated. Identifying suspicious characteristics in digital evidence can be challenging.
 
-- **Python 3.11+** (tested with Python 3.14) — [python.org](https://www.python.org/downloads/)
-- **Node.js 20+ (LTS)** and **npm** — [nodejs.org](https://nodejs.org/)
-- **MongoDB Community Server (Local)** — [mongodb.com/try/download/community](https://www.mongodb.com/try/download/community)
-- *(Optional, recommended for full legacy `.doc` text conversion)* **LibreOffice** — [libreoffice.org](https://www.libreoffice.org/download/download-libreoffice/) (If LibreOffice is absent, TruthShield AI uses its built-in OLE2 binary stream metadata & text fallback.)
+TruthShield AI provides a unified platform to help users examine images and documents, review AI-generated observations, investigate suspicious visual content, and generate structured PDF reports.
+
+The system integrates Google Gemini AI with digital file processing tools to support preliminary forensic screening.
+
+> **Disclaimer:** TruthShield AI is an assistance tool for preliminary screening. Its results are not definitive forensic proof or legal conclusions. All findings require independent verification.
+
+## Features
+
+### Dashboard
+- Centralized application dashboard.
+- Overview of analysis activities.
+- Summary of uploaded files and reports.
+- Recent activity and statistics.
+
+### Image Analysis
+- Supports JPG, JPEG, PNG, and WEBP.
+- Maximum upload size of 10 MB.
+- Image metadata extraction.
+- AI-assisted image screening using Google Gemini.
+- Suspicious characteristic analysis.
+- PDF report generation.
+
+### Document Analysis
+- Supports PDF, DOC, and DOCX.
+- Maximum upload size of 10 MB.
+- Document metadata extraction.
+- Text extraction and content inspection.
+- AI-assisted document screening.
+- Downloadable analysis reports.
+
+### Image Investigation
+- Detailed visual examination of suspicious images.
+- Scene and object observations.
+- Identification of potentially relevant visual details.
+- Structured investigation findings.
+
+### Reports Management
+- Centralized report management.
+- PDF report generation.
+- Report preview and download.
+- Search and filtering.
+- Analysis history.
+
+### Settings
+- Google Gemini API configuration.
+- API connectivity checking.
+- User-specific settings.
+- Secure handling of sensitive configuration.
+
+### Authentication and Profile
+- User registration and login.
+- JWT-based authentication.
+- Password hashing.
+- Protected application access.
+- Profile management.
 
 ---
 
-## 2. MongoDB Local Installation & Startup (Windows 11)
+## Technology Stack
 
-1. Download and run the **MongoDB Community Server** `.msi` installer for Windows, choosing the **"Install MongoDB as a Service"** option.
-2. Verify the MongoDB Windows service is running in an elevated PowerShell terminal:
-   ```powershell
-   Get-Service -Name MongoDB
-   ```
-   If stopped, start it:
-   ```powershell
-   Start-Service -Name MongoDB
-   ```
-3. MongoDB will listen on `mongodb://localhost:27017` and TruthShield AI uses database `truthshield_ai`.
+| Component | Technology |
+|---|---|
+| Frontend | React.js, JavaScript, Vite |
+| Styling | Tailwind CSS |
+| Icons | Lucide React |
+| Charts | Recharts |
+| Backend | Python, FastAPI |
+| Database | MongoDB |
+| AI Integration | Google Gemini API |
+| Image Processing | Pillow |
+| PDF Processing | PyMuPDF |
+| Word Processing | python-docx |
+| PDF Generation | ReportLab |
+| Authentication | JWT, bcrypt |
+| Configuration | python-dotenv |
 
 ---
 
-## 3. Python Environment & Backend Setup
+## System Architecture
 
-Open PowerShell in `TruthShield-AI`:
+```mermaid
+flowchart TD
+    A[User] --> B[React Frontend]
+    B --> C[FastAPI Backend]
+
+    C --> D[Authentication]
+    C --> E[Image Processing]
+    C --> F[Document Processing]
+    C --> G[Image Investigation]
+
+    E --> H[Google Gemini AI]
+    F --> H
+    G --> H
+
+    C --> I[(MongoDB Database)]
+    H --> I
+
+    I --> J[Analysis Results]
+    J --> K[PDF Report Generation]
+    K --> L[Reports Management]
+```
+
+## Project Structure
+
+```text
+TruthShield-AI/
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── .env.example
+│
+├── backend/
+│   ├── app/
+│   ├── uploads/
+│   ├── generated_reports/
+│   ├── requirements.txt
+│   └── .env.example
+│
+├── README.md
+└── .gitignore
+```
+
+*Refer to the actual project directory for the complete folder structure.*
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.10+
+- Node.js and npm
+- MongoDB Community Server
+- Git
+- Google Gemini API key
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/lohithlohi232/Truthshield.git
+cd TruthShield-AI
+```
+
+### 2. Backend Setup
 
 ```powershell
 cd backend
+
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
+
 pip install -r requirements.txt
 ```
 
----
+Create the environment file:
 
-## 4. Configuring `backend\.env` and Gemini API Key
+```powershell
+Copy-Item .env.example .env
+```
 
-1. Copy `.env.example` to `.env` inside `backend/` (if not already present):
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-2. Edit `backend\.env` with your configuration:
-   ```env
-   MONGODB_URL=mongodb://localhost:27017
-   DATABASE_NAME=truthshield_ai
+Configure your local environment variables according to the backend configuration.
 
-   GEMINI_API_KEY=your_primary_gemini_api_key
+Example:
 
-   SECRET_KEY=replace_with_a_long_random_secret_key
-   ENCRYPTION_SECRET=replace_with_a_separate_long_random_encryption_secret
-   ALGORITHM=HS256
-   ACCESS_TOKEN_EXPIRE_MINUTES=60
+```env
+GEMINI_API_KEY=your_gemini_api_key
+SECRET_KEY=your_secret_key
+ENCRYPTION_SECRET=your_encryption_secret
+MONGODB_URL=mongodb://localhost:27017
+DATABASE_NAME=truthshield_ai
+```
 
-   MAX_FILE_SIZE=10485760
-   CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-   ```
-3. **Adding your Gemini API Key:**
-   - Replace `your_primary_gemini_api_key` in `backend\.env` with a valid key from [Google AI Studio](https://aistudio.google.com/), **OR**
-   - Sign into the app, open **Settings**, test your Gemini API key, and click **Add / Update API Key** to encrypt and store it per user on the backend (no server restart required).
+Start MongoDB if it is not already running.
 
-> **Security Note:** Never commit `backend\.env` or expose API keys to the frontend.
+Start the FastAPI backend using the actual application entry point. The current backend port is `8001`.
 
----
+```powershell
+uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
+```
 
-## 5. Frontend Setup
+Backend:
 
-Open a second PowerShell window in `TruthShield-AI\frontend`:
+`http://127.0.0.1:8001`
+
+API documentation:
+
+`http://127.0.0.1:8001/docs`
+
+### 3. Frontend Setup
+
+Open another terminal:
 
 ```powershell
 cd frontend
-Copy-Item .env.example .env -ErrorAction SilentlyContinue
+
 npm install
 ```
 
-Ensure `frontend\.env` points to the FastAPI backend:
+Configure the frontend API URL:
+
 ```env
-VITE_API_BASE_URL=http://localhost:8000
+VITE_API_BASE_URL=http://127.0.0.1:8001
 ```
 
----
+Start the frontend:
 
-## 6. Running the Application (Windows 11)
-
-### Start the FastAPI Backend (Terminal 1)
 ```powershell
-cd backend
-.\.venv\Scripts\Activate.ps1
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-Backend API docs will be available at `http://127.0.0.1:8000/docs`.
-
-### Start the React Frontend (Terminal 2)
-```powershell
-cd frontend
 npm run dev
 ```
 
-### Open the Application
-Open your browser and navigate to:
-**http://localhost:5173**
+Frontend:
 
-Register a new account on the **Create Account** page to begin.
+`http://localhost:5173`
 
 ---
 
-## 7. Running Backend Automated Tests
+## Database
 
-From the `TruthShield-AI` root directory:
+TruthShield AI uses MongoDB for application data storage.
 
-```powershell
-.\backend\.venv\Scripts\python.exe -m pytest tests -v
+**Database:** `truthshield_ai`
+
+Main collections:
+
+| Collection | Purpose |
+|---|---|
+| users | User account information |
+| uploaded_files | Uploaded file records |
+| analyses | Analysis information |
+| reports | Generated report records |
+| user_settings | User-specific configuration |
+
+---
+
+## Security
+
+The platform incorporates security mechanisms such as:
+
+- JWT-based authentication.
+- Password hashing using bcrypt.
+- Protected API endpoints.
+- File type and size validation.
+- Unique file naming.
+- Secure API credential handling.
+- User-specific data access.
+- SHA-256 file integrity verification.
+
+**SHA-256 verification:** A hash comparison can identify whether file contents have changed relative to a previously recorded hash. It does not independently prove the authenticity of a file.
+
+---
+
+## Screenshots
+
+Add screenshots of the actual running application in this section.
+
+| Module | Screenshot |
+|---|---|
+| Login | Add login screenshot |
+| Dashboard | Add dashboard screenshot |
+| Image Analysis | Add image analysis screenshot |
+| Document Analysis | Add document analysis screenshot |
+| Image Investigation | Add investigation screenshot |
+| Reports | Add reports screenshot |
+| Settings | Add settings screenshot |
+
+Example:
+
+```markdown
+![TruthShield AI Dashboard](screenshots/dashboard.png)
 ```
 
 ---
 
-## 8. Supported File Formats & Limits
+## Limitations
 
-- **Image Analysis & Image Investigation:** `JPG`, `JPEG`, `PNG`, `WEBP`
-- **Document Analysis:** `PDF`, `DOC`, `DOCX`
-- **Maximum Upload Size:** **10 MB** (`10,485,760` bytes) per file
+- AI-generated observations may contain inaccuracies.
+- Metadata may be missing or modified.
+- AI screening cannot guarantee detection of every manipulated image or document.
+- File integrity verification does not prove original authenticity.
+- Professional forensic examination may be required for legal or investigative purposes.
 
----
+## Future Enhancements
 
-## 9. Local Storage Locations
-
-- **Uploaded Images:** `backend/uploads/images/`
-- **Uploaded Documents:** `backend/uploads/documents/`
-- **Profile Avatars:** `backend/uploads/avatars/`
-- **Image Analysis PDFs:** `backend/generated_reports/image_analysis/`
-- **Document Analysis PDFs:** `backend/generated_reports/document_analysis/`
-- **Image Investigation PDFs:** `backend/generated_reports/image_investigation/`
-
-All uploaded files and generated reports are protected behind authenticated, owner-verified backend endpoints.
+- Advanced image manipulation detection.
+- Enhanced document forensic analysis.
+- Additional AI model integrations.
+- Advanced evidence comparison.
+- Detailed audit logging.
+- Improved forensic reporting.
 
 ---
 
-## 10. Troubleshooting Common Errors
+## Author
 
-- **MongoDB shows `Disconnected` in Settings:**
-  Ensure MongoDB Community Server is installed and running (`Start-Service MongoDB`) on `localhost:27017`, and verify `MONGODB_URL` in `backend\.env`.
-- **Gemini API shows `Disconnected` or returns quota/auth errors:**
-  Verify `GEMINI_API_KEY` in `backend\.env` is valid and not a placeholder, or enter a working backup/custom Gemini API key in **Settings** and click **Test Connection** / **Add / Update API Key**.
-- **Backend fails on startup with `Missing required environment variable`:**
-  Check that `backend\.env` exists and `SECRET_KEY`, `ENCRYPTION_SECRET`, `MONGODB_URL`, and `DATABASE_NAME` do not contain placeholder values.
-- **CORS error in browser console:**
-  Verify you are opening the frontend at `http://localhost:5173` (or `http://127.0.0.1:5173`) and that `CORS_ORIGINS` in `backend\.env` matches.
-- **Legacy `.doc` files show OLE fallback extraction note:**
-  Install LibreOffice on Windows 11 if full headless `.doc` text conversion is desired; otherwise TruthShield AI safely extracts OLE2 metadata and readable text streams automatically.
+**Lohith B**
+
+Artificial Intelligence and Machine Learning
+
+## GitHub Repository
+
+[TruthShield AI – GitHub](https://github.com/lohithlohi232/Truthshield)
+
+---
+
+<p align="center">
+  <strong>TruthShield AI</strong><br>
+  Analyze. Investigate. Verify.
+</p>
