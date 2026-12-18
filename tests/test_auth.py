@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+import pytest
 
 from conftest import make_test_png_bytes, register_and_get_headers
+
+pytestmark = pytest.mark.unit
 
 
 def test_register_login_and_me(client: TestClient) -> None:

@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import io
 
-import fitz
+import pymupdf as fitz
 import pytest
 from docx import Document as DocxDocument
 from fastapi.testclient import TestClient
 
 from app.services import document_service
 from conftest import register_and_get_headers
+
+pytestmark = pytest.mark.unit
 
 
 def _make_pdf_bytes() -> bytes:

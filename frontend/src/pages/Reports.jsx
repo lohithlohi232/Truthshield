@@ -117,7 +117,7 @@ export default function Reports() {
           ? list.find((r) => r.report_id === requestedReportId || r.id === requestedReportId)
           : null;
         const target = match || list[0];
-        if (!selectedReport || match || !list.some((r) => r.report_id === selectedReport.report_id)) {
+        if (!selectedReport || (match && selectedReport.report_id !== match.report_id) || !list.some((r) => r.report_id === selectedReport.report_id)) {
           await loadPreviewForReport(target);
         }
       } else {
@@ -128,7 +128,7 @@ export default function Reports() {
     } finally {
       setLoadingList(false);
     }
-  }, [search, analysisType, dateRange, requestedReportId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [search, analysisType, dateRange]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     fetchReportsAndStats();

@@ -9,6 +9,8 @@ from app.api import settings as settings_api
 from app.services import gemini_service
 from conftest import AsyncDatabaseWrapper, register_and_get_headers
 
+pytestmark = pytest.mark.unit
+
 
 def test_settings_key_validation_encryption_and_retention(
     client: TestClient, mock_db: AsyncDatabaseWrapper, monkeypatch: pytest.MonkeyPatch
@@ -118,7 +120,7 @@ async def test_gemini_fallback_from_primary_to_custom_key(
             )()
 
     class _FakeClient:
-        def __init__(self, api_key: str) -> None:
+        def __init__(self, api_key: str, **_kwargs) -> None:
             self.models = _FakeModels(api_key)
 
     monkeypatch.setattr(gemini_service.genai, "Client", _FakeClient)

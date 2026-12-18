@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-import fitz
+import pymupdf as fitz
 import pytest
 from fastapi.testclient import TestClient
 
 from app.services import image_service, investigation_service
 from conftest import make_test_png_bytes, register_and_get_headers
+
+pytestmark = pytest.mark.unit
 
 
 def test_reports_listing_filtering_pdf_download_and_isolation(

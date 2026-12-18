@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -68,7 +69,10 @@ def test_gemini_api_key(api_key: str) -> Tuple[bool, str]:
     if not cleaned:
         return False, "API key is empty."
     try:
-        client = genai.Client(api_key=cleaned)
+        client = genai.Client(
+            api_key=cleaned,
+            http_options=types.HttpOptions(timeout=15000),
+        )
         models_iter = client.models.list(config={"page_size": 5})
         first_model = next(iter(models_iter), None)
         if first_model is None:
@@ -184,31 +188,41 @@ async def _generate_with_fallback(
 
     errors: List[str] = []
     for source, api_key in candidates:
-        try:
-            client = genai.Client(api_key=api_key)
-            response = client.models.generate_content(
-                model=settings.GEMINI_MODEL,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction,
-                    response_mime_type="application/json",
-                    temperature=0.2,
-                ),
-            )
-            if not response or not response.text:
-                raise GeminiServiceError("Gemini returned an empty response.", status_code=502)
-            parsed = _extract_json_object(response.text)
-            return parsed, source
-        except json.JSONDecodeError as exc:
-            logger.warning("Gemini (%s) returned non-JSON output: %s", source, exc)
-            errors.append(f"{source}: invalid structured response format")
-        except GeminiServiceError:
-            raise
-        except Exception as exc:
-            friendly, should_fallback = _classify_gemini_error(exc)
-            logger.warning("Gemini (%s) failed: %s", source, friendly)
-            errors.append(f"{source}: {friendly}")
-            if not should_fallback:
+        for attempt in range(3):
+            try:
+                client = genai.Client(
+                    api_key=api_key,
+                    http_options=types.HttpOptions(timeout=60000),
+                )
+                response = client.models.generate_content(
+                    model=settings.GEMINI_MODEL,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        response_mime_type="application/json",
+                        temperature=0.2,
+                    ),
+                )
+                if not response or not response.text:
+                    raise GeminiServiceError("Gemini returned an empty response.", status_code=502)
+                parsed = _extract_json_object(response.text)
+                return parsed, source
+            except json.JSONDecodeError as exc:
+                logger.warning("Gemini (%s) returned non-JSON output: %s", source, exc)
+                errors.append(f"{source}: invalid structured response format")
+                break
+            except GeminiServiceError:
+                raise
+            except Exception as exc:
+                friendly, should_fallback = _classify_gemini_error(exc)
+                if attempt < 2 and "temporarily unreachable" in friendly.lower():
+                    logger.warning("Gemini (%s) transient error; retrying (%d/3): %s", source, attempt + 1, friendly)
+                    await asyncio.sleep(2.0)
+                    continue
+                logger.warning("Gemini (%s) failed: %s", source, friendly)
+                errors.append(f"{source}: {friendly}")
+                if not should_fallback:
+                    return {}, source
                 break
 
     combined = " | ".join(errors)

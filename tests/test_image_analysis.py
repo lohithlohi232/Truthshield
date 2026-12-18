@@ -13,6 +13,8 @@ from conftest import (
     register_and_get_headers,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_image_upload_validation_and_metadata(client: TestClient) -> None:
     headers = register_and_get_headers(client, email="img1@example.com")

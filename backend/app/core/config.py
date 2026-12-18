@@ -89,7 +89,7 @@ class Settings:
                 "AI screening will require a valid key in .env or Settings."
             )
 
-        self.GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        self.GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
         cors_raw = os.getenv(
             "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"

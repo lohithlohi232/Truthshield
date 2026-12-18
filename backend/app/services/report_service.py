@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from xml.sax.saxutils import escape
 
-import fitz  # PyMuPDF for exact page count verification
+import pymupdf as fitz  # PyMuPDF for exact page count verification
 from bson import ObjectId
 from fastapi import HTTPException, status
 from PIL import Image as PILImage

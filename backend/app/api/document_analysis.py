@@ -100,11 +100,15 @@ async def get_document_file(
     file_path = get_uploaded_file_path(doc["stored_filename"], "documents")
     fmt = doc.get("file_format", "").upper()
     media_type = "application/pdf" if fmt == "PDF" else doc.get("mime_type", "application/octet-stream")
+    safe_name = "".join(
+        ch if ch.isascii() and ch not in {'"', "\r", "\n", "\\"} else "_"
+        for ch in doc["original_filename"]
+    )
     return FileResponse(
         path=file_path,
         media_type=media_type,
         headers={
-            "Content-Disposition": f'inline; filename="{doc["original_filename"]}"',
+            "Content-Disposition": f'inline; filename="{safe_name}"',
             "Cache-Control": "no-store",
         },
     )

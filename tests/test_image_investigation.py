@@ -8,6 +8,8 @@ from fastapi.testclient import TestClient
 from app.services import investigation_service
 from conftest import make_test_png_bytes, register_and_get_headers
 
+pytestmark = pytest.mark.unit
+
 
 def test_image_investigation_workflow_and_report(
     client: TestClient, monkeypatch: pytest.MonkeyPatch

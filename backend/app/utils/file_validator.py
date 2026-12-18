@@ -6,7 +6,7 @@ import io
 from pathlib import Path
 from typing import Tuple
 
-import fitz  # PyMuPDF
+import pymupdf as fitz
 from docx import Document as DocxDocument
 from fastapi import HTTPException, UploadFile, status
 from PIL import Image, UnidentifiedImageError
